@@ -1,0 +1,33 @@
+name: Fetch HKJC odds
+
+on:
+  schedule:
+    - cron: '0 10-20 * * 6'
+    - cron: '0 10-20 * * 0'
+    - cron: '0 10 * * 1-5'
+    - cron: '0 16,19 * * 1-4'
+  workflow_dispatch:
+
+concurrency:
+  group: fetch-hkjc-odds
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Fetch HKJC odds and append to Google Sheet
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: python scripts/fetch_hkjc_odds.py
